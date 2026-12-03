@@ -5,8 +5,10 @@ import {
   LucideAngularModule,
   LucideIconData,
   Menu,
+  X,
   Sprout,
   Bell,
+  LogOut,
   ArrowLeft,
   LayoutDashboard,
   Apple,
@@ -46,8 +48,12 @@ const SUBSET_MATCH = { exact: false };
       <!-- En-tête de navigation du tableau de bord -->
       <header class="dashboard-topbar">
         <div class="topbar-left">
-          <button class="menu-toggle-btn" (click)="toggleSidebar()" aria-label="Afficher ou masquer le menu latéral">
-            <lucide-icon [img]="icons.Menu" [size]="18"></lucide-icon>
+          <button
+            type="button"
+            class="menu-toggle-btn"
+            (click)="toggleSidebar()"
+            aria-label="Afficher ou masquer le menu latéral">
+            <lucide-icon [img]="isMobileSidebarOpen() ? icons.X : icons.Menu" [size]="18"></lucide-icon>
           </button>
           <a routerLink="/" class="dashboard-brand">
             <span class="brand-badge">
@@ -61,7 +67,11 @@ const SUBSET_MATCH = { exact: false };
         <div class="topbar-right">
           <!-- Centre de notifications -->
           <div class="notif-wrapper">
-            <button class="notif-btn" (click)="toggleNotifications()" aria-label="Notifications">
+            <button
+              type="button"
+              class="notif-btn"
+              (click)="toggleNotifications()"
+              aria-label="Notifications">
               <lucide-icon [img]="icons.Bell" [size]="18"></lucide-icon>
               <span class="notif-badge" *ngIf="notificationService.unreadCount() > 0">
                 {{ notificationService.unreadCount() }}
@@ -72,7 +82,7 @@ const SUBSET_MATCH = { exact: false };
             <div class="notif-dropdown" *ngIf="showNotifications()">
               <div class="notif-dropdown-header">
                 <span style="font-weight: 700;">Notifications</span>
-                <button class="btn-text-action" (click)="notificationService.markAllAsRead()">Tout marquer comme lu</button>
+                <button type="button" class="btn-text-action" (click)="notificationService.markAllAsRead()">Tout marquer comme lu</button>
               </div>
               <div class="notif-list">
                 <div 
@@ -92,8 +102,8 @@ const SUBSET_MATCH = { exact: false };
             </div>
           </div>
 
-          <!-- Profil utilisateur & Déconnexion -->
-          <div class="user-pill">
+          <!-- Profil utilisateur -->
+          <div class="user-pill" [title]="userDisplayName()">
             <div class="user-avatar">
               {{ userInitials() }}
             </div>
@@ -103,11 +113,25 @@ const SUBSET_MATCH = { exact: false };
             </div>
           </div>
 
-          <button class="btn btn-outline btn-sm logout-btn" (click)="authService.logout()">
-            Déconnexion
+          <!-- Déconnexion -->
+          <button
+            type="button"
+            class="btn btn-outline btn-sm logout-btn"
+            (click)="authService.logout()"
+            aria-label="Se déconnecter"
+            title="Se déconnecter">
+            <lucide-icon [img]="icons.LogOut" [size]="16" class="logout-icon"></lucide-icon>
+            <span class="logout-text">Déconnexion</span>
           </button>
         </div>
       </header>
+
+      <!-- Fond semi-transparent sur mobile lorsque le menu latéral est ouvert -->
+      <div
+        class="sidebar-backdrop"
+        *ngIf="isMobileSidebarOpen()"
+        (click)="closeMobileSidebar()">
+      </div>
 
       <!-- Corps : Barre latérale + Contenu principal -->
       <div class="dashboard-body">
@@ -119,6 +143,13 @@ const SUBSET_MATCH = { exact: false };
               <strong>{{ userDisplayName() }}</strong>
               <small>{{ authService.currentUser()?.email }}</small>
             </div>
+            <button
+              type="button"
+              class="sidebar-close-btn"
+              (click)="closeMobileSidebar()"
+              aria-label="Fermer le menu">
+              <lucide-icon [img]="icons.X" [size]="18"></lucide-icon>
+            </button>
           </div>
 
           <nav class="sidebar-nav">
@@ -140,7 +171,7 @@ const SUBSET_MATCH = { exact: false };
           </nav>
 
           <div class="sidebar-footer">
-            <a routerLink="/" class="sidebar-footer-link">
+            <a routerLink="/" (click)="closeMobileSidebar()" class="sidebar-footer-link">
               <lucide-icon [img]="icons.ArrowLeft" [size]="15"></lucide-icon>
               <span>Retour au site public</span>
             </a>
@@ -160,6 +191,7 @@ const SUBSET_MATCH = { exact: false };
       display: flex;
       flex-direction: column;
       background-color: #faf7f2;
+      overflow-x: hidden;
     }
 
     /* Barre supérieure */
@@ -170,6 +202,7 @@ const SUBSET_MATCH = { exact: false };
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       position: sticky;
       top: 0;
       z-index: 90;
@@ -177,10 +210,11 @@ const SUBSET_MATCH = { exact: false };
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
+      min-width: 0;
     }
     .menu-toggle-btn {
-      background: none;
+      background: var(--color-pure-white);
       border: 2px solid var(--color-dark-primary);
       border-radius: var(--radius-sm);
       width: 38px;
@@ -189,6 +223,7 @@ const SUBSET_MATCH = { exact: false };
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
       transition: background 0.15s;
     }
     .menu-toggle-btn:hover {
@@ -198,6 +233,8 @@ const SUBSET_MATCH = { exact: false };
       display: flex;
       align-items: center;
       gap: 8px;
+      text-decoration: none;
+      min-width: 0;
     }
     .brand-badge {
       background: var(--color-brand-green);
@@ -208,12 +245,14 @@ const SUBSET_MATCH = { exact: false };
       align-items: center;
       justify-content: center;
       border-radius: var(--radius-sm);
+      flex-shrink: 0;
     }
     .brand-title {
       font-family: var(--font-display);
       font-size: 1.3rem;
       font-weight: 800;
       color: var(--color-dark-primary);
+      white-space: nowrap;
     }
     .brand-role-chip {
       background: var(--color-warm-secondary);
@@ -223,12 +262,14 @@ const SUBSET_MATCH = { exact: false };
       font-size: 0.75rem;
       font-weight: 700;
       color: var(--color-dark-secondary);
+      white-space: nowrap;
     }
 
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
+      flex-shrink: 0;
     }
     .notif-wrapper {
       position: relative;
@@ -238,13 +279,13 @@ const SUBSET_MATCH = { exact: false };
       background: var(--color-pure-white);
       border: 2px solid var(--color-dark-primary);
       border-radius: var(--radius-full);
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.1s;
+      flex-shrink: 0;
     }
     .notif-badge {
       position: absolute;
@@ -252,9 +293,9 @@ const SUBSET_MATCH = { exact: false };
       right: -4px;
       background: var(--color-brand-coral);
       color: white;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 800;
-      padding: 1px 6px;
+      padding: 1px 5px;
       border-radius: var(--radius-full);
       border: 1.5px solid var(--color-dark-primary);
     }
@@ -267,7 +308,7 @@ const SUBSET_MATCH = { exact: false };
       border: 2px solid var(--color-dark-primary);
       border-radius: var(--radius-sm);
       box-shadow: var(--shadow-brutal-sm);
-      z-index: 100;
+      z-index: 120;
     }
     .notif-dropdown-header {
       padding: 12px 16px;
@@ -340,6 +381,8 @@ const SUBSET_MATCH = { exact: false };
       justify-content: center;
       font-weight: 700;
       font-size: 0.8rem;
+      overflow: hidden;
+      flex-shrink: 0;
     }
     .user-info {
       display: flex;
@@ -356,6 +399,21 @@ const SUBSET_MATCH = { exact: false };
       color: var(--color-dark-secondary);
     }
 
+    .logout-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+    }
+    .sidebar-close-btn {
+      display: none;
+    }
+
     /* Structure corps */
     .dashboard-body {
       display: flex;
@@ -368,7 +426,7 @@ const SUBSET_MATCH = { exact: false };
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
-      transition: width var(--transition-normal);
+      transition: left 0.25s ease;
     }
     .sidebar-user-header {
       padding: 20px;
@@ -387,12 +445,22 @@ const SUBSET_MATCH = { exact: false };
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 800;
+      overflow: hidden;
+      flex-shrink: 0;
     }
     .sidebar-user-details {
       display: flex;
       flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+    .sidebar-user-details strong,
+    .sidebar-user-details small {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .sidebar-user-details small {
       color: var(--color-dark-secondary);
@@ -475,6 +543,13 @@ const SUBSET_MATCH = { exact: false };
     }
 
     @media (max-width: 900px) {
+      .sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(20, 20, 20, 0.45);
+        z-index: 990;
+      }
       .dashboard-sidebar {
         position: fixed;
         top: 0;
@@ -486,11 +561,67 @@ const SUBSET_MATCH = { exact: false };
       .dashboard-sidebar.mobile-open {
         left: 0;
       }
+      .sidebar-close-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        border: 1.5px solid var(--color-dark-primary);
+        border-radius: var(--radius-sm);
+        width: 32px;
+        height: 32px;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
       .dashboard-main-content {
         padding: 20px 16px;
       }
       .user-info, .brand-role-chip {
         display: none;
+      }
+      .user-pill {
+        padding: 0;
+        border: none;
+        background: transparent;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .dashboard-topbar {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .topbar-left,
+      .topbar-right {
+        gap: 8px;
+      }
+      .brand-title {
+        font-size: 1.12rem;
+      }
+      .brand-badge {
+        width: 28px;
+        height: 28px;
+      }
+      .menu-toggle-btn,
+      .notif-btn {
+        width: 36px;
+        height: 36px;
+      }
+      .logout-text {
+        display: none;
+      }
+      .logout-btn {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border-radius: var(--radius-sm);
+      }
+      .notif-dropdown {
+        position: fixed;
+        top: 60px;
+        left: 12px;
+        right: 12px;
+        width: auto;
       }
     }
   `]
@@ -501,8 +632,10 @@ export class DashboardLayoutComponent {
 
   public readonly icons = {
     Menu,
+    X,
     Sprout,
     Bell,
+    LogOut,
     ArrowLeft
   };
 
@@ -525,25 +658,44 @@ export class DashboardLayoutComponent {
     const user = this.authService.currentUser();
     if (!user) return 'Utilisateur';
 
-    if (user.role === 'PROFESSIONNEL' && user.restaurantName) {
-      return user.restaurantName;
+    const clean = (val?: string | null): string => {
+      if (!val) return '';
+      const trimmed = val.trim();
+      return trimmed.toLowerCase() === 'undefined' || trimmed.toLowerCase() === 'null' ? '' : trimmed;
+    };
+
+    const restaurant = clean(user.restaurantName);
+    if (user.role === 'PROFESSIONNEL' && restaurant) {
+      return restaurant;
     }
-    if (user.role === 'ASSOCIATION' && user.associationName) {
-      return user.associationName;
+
+    const association = clean(user.associationName);
+    if (user.role === 'ASSOCIATION' && association) {
+      return association;
     }
-    if (user.firstName && user.lastName) {
-      return `${user.firstName} ${user.lastName}`;
+
+    const first = clean(user.firstName);
+    const last = clean(user.lastName);
+    if (first || last) {
+      return `${first} ${last}`.trim();
     }
-    return user.email.split('@')[0];
+
+    const email = clean(user.email);
+    if (email && email.includes('@')) {
+      return email.split('@')[0];
+    }
+
+    return 'Utilisateur';
   });
 
   public userInitials = computed<string>(() => {
-    const name = this.userDisplayName();
-    const parts = name.split(' ');
+    const name = this.userDisplayName().trim();
+    if (!name) return 'TR';
+    const parts = name.split(/\s+/).filter(Boolean);
     if (parts.length >= 2) {
       return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
     }
-    return name.substring(0, 2).toUpperCase();
+    return name.slice(0, 2).toUpperCase();
   });
 
   public navItems = computed<NavItem[]>(() => {

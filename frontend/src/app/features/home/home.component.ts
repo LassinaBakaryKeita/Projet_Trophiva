@@ -69,7 +69,7 @@ import {
                 <div class="preview-icon">
                   <lucide-icon [img]="ShoppingBasket" [size]="26"></lucide-icon>
                 </div>
-                <div>
+                <div class="preview-details">
                   <strong>Paniers déjeuners frais</strong>
                   <p>Le Jardin Gourmand • Disponible ce soir</p>
                 </div>
@@ -304,7 +304,7 @@ import {
       </section>
 
       <!-- 5. Appel à l'action Final -->
-      <section class="final-cta-section">
+      <section id="rejoindre" class="final-cta-section">
         <div class="container cta-container">
           <div class="cta-card">
             <h2 class="cta-title">
@@ -421,7 +421,7 @@ import {
     .card-item-preview {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       padding: 12px;
       background: var(--color-warm-white);
       border: 1.5px solid var(--color-dark-primary);
@@ -440,6 +440,9 @@ import {
       color: var(--color-dark-primary);
       flex-shrink: 0;
     }
+    .preview-details {
+      min-width: 0;
+    }
     .card-item-preview p {
       font-size: 0.8rem;
       margin-top: 2px;
@@ -449,6 +452,7 @@ import {
       text-align: right;
       display: flex;
       flex-direction: column;
+      flex-shrink: 0;
     }
     .old-price {
       font-size: 0.8rem;
@@ -658,7 +662,7 @@ import {
 
     /* 5. Final CTA */
     .final-cta-section {
-      padding: 60px 0 20px 0;
+      padding: 60px 0 40px 0;
     }
     .cta-card {
       background: var(--color-dark-primary);
@@ -691,12 +695,44 @@ import {
     @media (max-width: 1000px) {
       .hero-container {
         grid-template-columns: 1fr;
+        gap: 36px;
       }
       .hero-title {
         font-size: 2.6rem;
       }
       .pillars-grid, .steps-tabs, .profiles-grid {
         grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero-section {
+        padding: 36px 0 56px 0;
+      }
+      .hero-title {
+        font-size: 2.15rem;
+      }
+      .hero-actions .btn,
+      .cta-buttons .btn {
+        width: 100%;
+        justify-content: center;
+      }
+      .hero-card {
+        padding: 18px;
+      }
+      .pillars-section,
+      .how-it-works-section,
+      .profiles-section {
+        padding: 56px 0;
+      }
+      .section-title {
+        font-size: 1.85rem;
+      }
+      .cta-card {
+        padding: 36px 20px;
+      }
+      .cta-title {
+        font-size: 1.75rem;
       }
     }
   `]
