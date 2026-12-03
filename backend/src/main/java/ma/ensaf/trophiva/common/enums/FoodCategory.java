@@ -1,0 +1,17 @@
+package ma.ensaf.trophiva.common.enums;
+
+public enum FoodCategory {
+    FRUITS_LEGUMES,
+    LIQUIDES,
+    EMBALLES_DLC_DDM,
+    PLATS_PREPARES,
+    PRODUITS_LAITIERS,
+    VIANDES_POISSONS,
+    PAIN_VIENNOISERIES,
+    EPICERIE_SECHE,
+    PLATS_CUISINES,
+    BOISSONS,
+    SURGELES,
+    CONSERVES,
+    AUTRES
+}

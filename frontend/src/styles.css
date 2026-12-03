@@ -1,0 +1,461 @@
+/* ==========================================================================
+   TROPHIVA DESIGN SYSTEM & GLOBAL STYLES
+   Inspiré de la référence Framer : Palette chaleureuse & contrastée,
+   typographie éditoriale, bordures nettes et composants néo-brutalistes élégants.
+   ========================================================================== */
+
+:root {
+  /* Palette de couleurs Framer */
+  --color-dark-primary: #171622;
+  --color-dark-secondary: #625E6A;
+  --color-dark-muted: #8E8A96;
+  
+  --color-warm-white: #FFF8EA;
+  --color-warm-secondary: #F1E8D8;
+  --color-warm-border: #E5DAC6;
+  --color-pure-white: #FFFFFF;
+
+  --color-brand-green: #C8FF00;
+  --color-brand-green-hover: #b4e600;
+  --color-brand-blue: #3157FF;
+  --color-brand-blue-hover: #2143db;
+  --color-brand-coral: #FF6A3D;
+  --color-brand-coral-hover: #e5552b;
+
+  --color-success: #15803d;
+  --color-success-bg: #dcfce7;
+  --color-warning: #b45309;
+  --color-warning-bg: #fef3c7;
+  --color-danger: #b91c1c;
+  --color-danger-bg: #fee2e2;
+
+  /* Typographie */
+  --font-display: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Rayons de bordure */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-full: 9999px;
+
+  /* Ombres */
+  --shadow-sm: 0 2px 4px rgba(23, 22, 34, 0.05);
+  --shadow-md: 0 4px 12px rgba(23, 22, 34, 0.08);
+  --shadow-lg: 0 10px 24px rgba(23, 22, 34, 0.12);
+  --shadow-brutal: 4px 4px 0px #171622;
+  --shadow-brutal-sm: 2px 2px 0px #171622;
+
+  /* Transitions */
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Base reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-dark-primary);
+  background-color: var(--color-warm-white);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--color-dark-primary);
+  letter-spacing: -0.025em;
+}
+
+p {
+  color: var(--color-dark-secondary);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ==========================================================================
+   BOUTONS
+   ========================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+  padding: 12px 22px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-dark-primary);
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn-primary {
+  background-color: var(--color-brand-green);
+  color: var(--color-dark-primary);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-brand-green-hover);
+  box-shadow: var(--shadow-brutal-sm);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background-color: var(--color-warm-white);
+  color: var(--color-dark-primary);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-warm-secondary);
+  box-shadow: var(--shadow-brutal-sm);
+  transform: translateY(-1px);
+}
+
+.btn-dark {
+  background-color: var(--color-dark-primary);
+  color: var(--color-warm-white);
+}
+
+.btn-dark:hover {
+  background-color: #272535;
+  color: var(--color-brand-green);
+  box-shadow: 0 4px 12px rgba(23, 22, 34, 0.2);
+  transform: translateY(-1px);
+}
+
+.btn-coral {
+  background-color: var(--color-brand-coral);
+  color: #ffffff;
+  border-color: var(--color-dark-primary);
+}
+
+.btn-coral:hover {
+  background-color: var(--color-brand-coral-hover);
+  box-shadow: var(--shadow-brutal-sm);
+}
+
+.btn-blue {
+  background-color: var(--color-brand-blue);
+  color: #ffffff;
+  border-color: var(--color-dark-primary);
+}
+
+.btn-blue:hover {
+  background-color: var(--color-brand-blue-hover);
+  box-shadow: var(--shadow-brutal-sm);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--color-dark-primary);
+  border: 2px solid var(--color-dark-primary);
+}
+
+.btn-outline:hover {
+  background-color: rgba(23, 22, 34, 0.06);
+}
+
+.btn-sm {
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  border-width: 1.5px;
+}
+
+.btn-lg {
+  padding: 16px 28px;
+  font-size: 1.05rem;
+}
+
+.btn-icon {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: var(--radius-full);
+}
+
+/* ==========================================================================
+   BADGES & PILULES
+   ========================================================================== */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border: 1px solid var(--color-dark-primary);
+}
+
+.badge-green {
+  background-color: var(--color-brand-green);
+  color: var(--color-dark-primary);
+}
+
+.badge-coral {
+  background-color: #ffe6dd;
+  color: var(--color-brand-coral);
+  border-color: var(--color-brand-coral);
+}
+
+.badge-amber {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+  border-color: #f59e0b;
+}
+
+.badge-blue {
+  background-color: #e0e7ff;
+  color: var(--color-brand-blue);
+  border-color: var(--color-brand-blue);
+}
+
+.badge-dark {
+  background-color: var(--color-dark-primary);
+  color: var(--color-warm-white);
+}
+
+.badge-secondary {
+  background-color: var(--color-warm-secondary);
+  color: var(--color-dark-secondary);
+  border-color: var(--color-warm-border);
+}
+
+.badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* ==========================================================================
+   CARTES (CARDS)
+   ========================================================================== */
+
+.trophiva-card {
+  background-color: var(--color-pure-white);
+  border: 2px solid var(--color-dark-primary);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  transition: all var(--transition-normal);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+}
+
+.trophiva-card-warm {
+  background-color: var(--color-warm-secondary);
+}
+
+.trophiva-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-brutal-sm);
+}
+
+/* ==========================================================================
+   FORMULAIRES & INPUTS
+   ========================================================================== */
+
+.form-group {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-dark-primary);
+}
+
+.form-control, .form-select, .form-textarea {
+  width: 100%;
+  padding: 12px 16px;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  color: var(--color-dark-primary);
+  background-color: var(--color-pure-white);
+  border: 2px solid var(--color-dark-primary);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: all var(--transition-fast);
+}
+
+.form-control:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--color-brand-blue);
+  box-shadow: 0 0 0 3px rgba(49, 87, 255, 0.15);
+}
+
+.form-control::placeholder {
+  color: var(--color-dark-muted);
+}
+
+.form-helper {
+  font-size: 0.78rem;
+  color: var(--color-dark-secondary);
+}
+
+.form-error {
+  font-size: 0.8rem;
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   UTILITAIRES DE MISE EN PAGE & GRILLES
+   ========================================================================== */
+
+.container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-dark-primary);
+  background: var(--color-brand-green);
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--color-dark-primary);
+  margin-bottom: 12px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  background-color: var(--color-pure-white);
+  border: 2px dashed var(--color-dark-muted);
+  border-radius: var(--radius-md);
+  margin: 20px 0;
+}
+
+.empty-state-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.empty-state-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-dark-primary);
+  margin-bottom: 6px;
+}
+
+.empty-state-desc {
+  font-size: 0.92rem;
+  color: var(--color-dark-secondary);
+  max-width: 420px;
+  margin: 0 auto 20px auto;
+}
+
+/* ==========================================================================
+   TOASTS ET FEEDBACK UTILISATEUR (Steve Krug)
+   ========================================================================== */
+
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 380px;
+  width: calc(100% - 48px);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-dark-primary);
+  background-color: var(--color-pure-white);
+  box-shadow: var(--shadow-brutal-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toast-success {
+  background-color: #ecfdf5;
+  border-color: #065f46;
+  color: #065f46;
+}
+
+.toast-error {
+  background-color: #fef2f2;
+  border-color: #991b1b;
+  color: #991b1b;
+}
+
+.toast-info {
+  background-color: #eff6ff;
+  border-color: #1e40af;
+  color: #1e40af;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

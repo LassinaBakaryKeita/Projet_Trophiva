@@ -1,0 +1,14 @@
+package ma.ensaf.trophiva.notification;
+
+public enum NotificationType {
+    EXPIRATION_J10,
+    EXPIRATION_J3,
+    EXPIRATION_J1,
+    EXPIRED,
+    RESERVATION_PENDING,
+    RESERVATION_CONFIRMED,
+    RESERVATION_REFUSED,
+    RESERVATION_CANCELLED,
+    RESERVATION_COMPLETED,
+    INFO
+}
