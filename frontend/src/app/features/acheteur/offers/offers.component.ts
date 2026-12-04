@@ -16,6 +16,17 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { SurplusOffer } from '../../../core/models/offer.model';
 
+const OFFER_CATEGORY_LABELS: Record<string, string> = {
+  PLATS_CUISINES: 'Plats cuisinés',
+  FRUITS_LEGUMES: 'Fruits & Légumes',
+  BOULANGERIE: 'Boulangerie',
+  PATISSERIE: 'Pâtisserie & Desserts',
+  SALADES: 'Salades & Entrées',
+  SOUPES: 'Soupes & Potages',
+  PRODUITS_LAITIERS: 'Produits laitiers',
+  AUTRE: 'Autre'
+};
+
 @Component({
   selector: 'app-acheteur-offers',
   standalone: true,
@@ -41,17 +52,21 @@ import { SurplusOffer } from '../../../core/models/offer.model';
               type="text" 
               class="form-control search-input" 
               placeholder="Rechercher un plat, un restaurant ou un ingrédient..."
-              [(ngModel)]="searchQuery"
+              [ngModel]="searchQuery()"
+              (ngModelChange)="searchQuery.set($event)"
             />
           </div>
 
           <div class="filter-group">
-            <select class="form-select filter-select" [(ngModel)]="selectedCategory">
+            <select
+              class="form-select filter-select"
+              [ngModel]="selectedCategory()"
+              (ngModelChange)="selectedCategory.set($event)"
+            >
               <option value="ALL">Toutes les catégories</option>
-              <option value="Plats cuisinés">Plats cuisinés</option>
-              <option value="Boulangerie">Boulangerie</option>
-              <option value="Salades">Salades & Entrées</option>
-              <option value="Soupes & Potages">Soupes & Potages</option>
+              <option *ngFor="let cat of availableCategories()" [value]="cat.value">
+                {{ cat.label }}
+              </option>
             </select>
           </div>
         </div>
@@ -61,7 +76,7 @@ import { SurplusOffer } from '../../../core/models/offer.model';
       <div class="offers-grid" *ngIf="filteredOffers().length > 0">
         <div *ngFor="let offer of filteredOffers()" class="trophiva-card offer-card">
           <div class="offer-card-header">
-            <span class="badge badge-secondary">{{ offer.category }}</span>
+            <span class="badge badge-secondary">{{ getCategoryLabel(offer.category) }}</span>
             <span class="stock-chip" [class.low-stock]="offer.availableQuantity <= 2">
               {{ offer.availableQuantity }} {{ offer.unit }} restante(s)
             </span>
@@ -103,6 +118,14 @@ import { SurplusOffer } from '../../../core/models/offer.model';
         </div>
         <h3 class="empty-state-title">Aucune offre ne correspond à vos filtres</h3>
         <p class="empty-state-desc">Revenez un peu plus tard ou modifiez vos mots-clés de recherche.</p>
+        <button
+          *ngIf="hasActiveFilters()"
+          type="button"
+          class="btn btn-secondary"
+          (click)="resetFilters()"
+        >
+          Réinitialiser les filtres
+        </button>
       </div>
 
       <!-- MODALE DE DEMANDE DE RÉSERVATION -->
@@ -196,7 +219,6 @@ import { SurplusOffer } from '../../../core/models/offer.model';
       color: var(--color-dark-secondary);
       font-size: 1rem;
     }
-
     .filters-card {
       padding: 16px 20px;
     }
@@ -230,7 +252,6 @@ import { SurplusOffer } from '../../../core/models/offer.model';
     .filter-select {
       min-width: 200px;
     }
-
     .offers-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -305,8 +326,6 @@ import { SurplusOffer } from '../../../core/models/offer.model';
       margin-top: auto;
       padding-top: 6px;
     }
-
-    /* Modale */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -414,7 +433,6 @@ import { SurplusOffer } from '../../../core/models/offer.model';
       gap: 12px;
       margin-top: 24px;
     }
-
     @media (max-width: 1000px) {
       .offers-grid {
         grid-template-columns: 1fr;
@@ -437,31 +455,73 @@ export class AcheteurOffersComponent {
     Info
   };
 
-  public searchQuery = '';
-  public selectedCategory = 'ALL';
+  public searchQuery = signal<string>('');
+  public selectedCategory = signal<string>('ALL');
 
   public showModal = signal<boolean>(false);
   public selectedOffer: SurplusOffer | null = null;
   public requestedQuantity = 1;
 
+  public availableCategories = computed(() => {
+    const keys = new Set<string>(Object.keys(OFFER_CATEGORY_LABELS));
+    for (const offer of this.offerService.activeOffers()) {
+      if (offer.category) {
+        keys.add(offer.category);
+      }
+    }
+    return Array.from(keys).map(value => ({
+      value,
+      label: this.getCategoryLabel(value)
+    }));
+  });
+
+  public hasActiveFilters = computed(() =>
+    this.searchQuery().trim() !== '' || this.selectedCategory() !== 'ALL'
+  );
+
   public filteredOffers = computed(() => {
     let list = this.offerService.activeOffers();
+    const query = this.normalizeText(this.searchQuery());
+    const category = this.selectedCategory();
 
-    if (this.searchQuery.trim()) {
-      const q = this.searchQuery.toLowerCase();
+    if (query) {
       list = list.filter(o =>
-        o.title.toLowerCase().includes(q) ||
-        o.restaurantName.toLowerCase().includes(q) ||
-        o.description.toLowerCase().includes(q)
+        this.normalizeText(o.title).includes(query) ||
+        this.normalizeText(o.restaurantName).includes(query) ||
+        this.normalizeText(o.description).includes(query) ||
+        this.normalizeText(o.restaurantAddress).includes(query) ||
+        this.normalizeText(this.getCategoryLabel(o.category)).includes(query)
       );
     }
 
-    if (this.selectedCategory !== 'ALL') {
-      list = list.filter(o => o.category === this.selectedCategory);
+    if (category !== 'ALL') {
+      list = list.filter(o =>
+        o.category === category ||
+        this.normalizeText(o.category) === this.normalizeText(category)
+      );
     }
 
     return list;
   });
+
+  public getCategoryLabel(category?: string): string {
+    if (!category) return 'Autre';
+    return OFFER_CATEGORY_LABELS[category] ?? category;
+  }
+
+  public resetFilters(): void {
+    this.searchQuery.set('');
+    this.selectedCategory.set('ALL');
+  }
+
+  private normalizeText(value?: string | null): string {
+    if (!value) return '';
+    return value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
 
   public openReservationModal(offer: SurplusOffer): void {
     this.selectedOffer = offer;

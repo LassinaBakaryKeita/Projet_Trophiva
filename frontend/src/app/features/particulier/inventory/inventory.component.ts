@@ -22,11 +22,7 @@ import {
   InventoryItem,
   FoodCategory,
   MaturityLevel,
-  ConservationMode,
-  ConditionState,
-  ContainerState,
-  DateType,
-  MonitoringPriority
+  ConservationMode
 } from '../../../core/models/food-item.model';
 
 @Component({
@@ -56,12 +52,17 @@ import {
               type="text" 
               class="form-control search-input" 
               placeholder="Rechercher un aliment (tomates, lait, yaourts...)"
-              [(ngModel)]="searchQuery"
+              [ngModel]="searchQuery()"
+              (ngModelChange)="searchQuery.set($event)"
             />
           </div>
 
           <div class="filter-group">
-            <select class="form-select filter-select" [(ngModel)]="selectedCategory">
+            <select
+              class="form-select filter-select"
+              [ngModel]="selectedCategory()"
+              (ngModelChange)="selectedCategory.set($event)"
+            >
               <option value="ALL">Toutes les catégories</option>
               <option value="FRUITS_LEGUMES">Fruits & Légumes</option>
               <option value="LIQUIDES">Liquides</option>
@@ -69,7 +70,11 @@ import {
               <option value="PLATS_PREPARES">Plats préparés & Restes</option>
             </select>
 
-            <select class="form-select filter-select" [(ngModel)]="selectedPriority">
+            <select
+              class="form-select filter-select"
+              [ngModel]="selectedPriority()"
+              (ngModelChange)="selectedPriority.set($event)"
+            >
               <option value="ALL">Toutes les priorités</option>
               <option value="A_CONSOMMER">À consommer en priorité</option>
               <option value="A_SURVEILLER">À surveiller</option>
@@ -124,10 +129,13 @@ import {
             </div>
 
             <!-- Attributs spécifiques DLC / DDM -->
-            <div *ngIf="item.category === 'EMBALLES_DLC_DDM'" class="attr-row">
-              <span class="attr-label">{{ item.dateType }} :</span>
-              <span class="attr-value" [class.text-danger]="item.daysRemaining !== undefined && item.daysRemaining <= 1">
-                {{ item.expirationDate }} ({{ item.daysRemaining }}j restants)
+            <div *ngIf="item.category === 'EMBALLES_DLC_DDM' && item.expirationDate" class="attr-row">
+              <span class="attr-label">{{ item.dateType || 'Date' }} :</span>
+              <span
+                class="attr-value"
+                [class.text-danger]="item.daysRemaining !== undefined && item.daysRemaining !== null && item.daysRemaining <= 1"
+              >
+                {{ item.expirationDate }}<ng-container *ngIf="item.daysRemaining !== undefined && item.daysRemaining !== null"> ({{ item.daysRemaining }}j restants)</ng-container>
               </span>
             </div>
 
@@ -165,9 +173,19 @@ import {
         <p class="empty-state-desc">
           Enregistrez les produits de vos courses ou ajustez vos critères de filtrage pour les visualiser ici.
         </p>
-        <button class="btn btn-primary" (click)="openAddModal()">
-          + Ajouter un premier aliment
-        </button>
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+          <button
+            *ngIf="hasActiveFilters()"
+            type="button"
+            class="btn btn-secondary"
+            (click)="resetFilters()"
+          >
+            Réinitialiser les filtres
+          </button>
+          <button type="button" class="btn btn-primary" (click)="openAddModal()">
+            + Ajouter un aliment
+          </button>
+        </div>
       </div>
 
       <!-- MODALE DYNAMIQUE D'AJOUT / ÉDITION D'ALIMENT -->
@@ -181,7 +199,6 @@ import {
           </div>
 
           <form (ngSubmit)="saveItem()" class="modal-form">
-            <!-- 1. Catégorie principale (conditionne l'affichage dynamique des champs) -->
             <div class="form-group">
               <label class="form-label">Catégorie d'aliment *</label>
               <select 
@@ -197,7 +214,6 @@ import {
               </select>
             </div>
 
-            <!-- 2. Nom de l'aliment -->
             <div class="form-group">
               <label class="form-label">Nom de l'aliment *</label>
               <input 
@@ -210,7 +226,6 @@ import {
               />
             </div>
 
-            <!-- 3. Quantité et unité -->
             <div class="form-row-2">
               <div class="form-group">
                 <label class="form-label">Quantité *</label>
@@ -238,7 +253,6 @@ import {
               </div>
             </div>
 
-            <!-- 4. Mode de conservation (commun) -->
             <div class="form-group">
               <label class="form-label">Mode de conservation *</label>
               <select class="form-select" [(ngModel)]="currentItem.conservationMode" name="conservationMode">
@@ -248,8 +262,6 @@ import {
                 <option value="AUTRE">Autre (cellier, placard...)</option>
               </select>
             </div>
-
-            <!-- ================= DYNAMIQUE SELON CATÉGORIE ================= -->
 
             <!-- A. CHAMPS POUR FRUITS ET LÉGUMES -->
             <div *ngIf="currentItem.category === 'FRUITS_LEGUMES'" class="dynamic-category-fields">
@@ -375,7 +387,6 @@ import {
       color: var(--color-dark-secondary);
       font-size: 1rem;
     }
-    
     .filters-card {
       padding: 16px 20px;
     }
@@ -409,7 +420,6 @@ import {
       width: auto;
       min-width: 180px;
     }
-
     .items-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -495,8 +505,6 @@ import {
       color: var(--color-dark-secondary);
       margin-bottom: 12px;
     }
-
-    /* Modale */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -559,7 +567,6 @@ import {
       gap: 12px;
       margin-top: 24px;
     }
-
     @media (max-width: 1000px) {
       .items-grid {
         grid-template-columns: 1fr;
@@ -579,9 +586,9 @@ export class ParticulierInventoryComponent {
   public readonly X = X;
   public readonly Info = Info;
 
-  public searchQuery = '';
-  public selectedCategory = 'ALL';
-  public selectedPriority = 'ALL';
+  public searchQuery = signal<string>('');
+  public selectedCategory = signal<string>('ALL');
+  public selectedPriority = signal<string>('ALL');
 
   public showModal = signal<boolean>(false);
   public isEditing = signal<boolean>(false);
@@ -599,24 +606,50 @@ export class ParticulierInventoryComponent {
     monitoringPriority: 'NORMAL'
   };
 
+  public hasActiveFilters = computed(() =>
+    this.searchQuery().trim() !== '' ||
+    this.selectedCategory() !== 'ALL' ||
+    this.selectedPriority() !== 'ALL'
+  );
+
   public filteredItems = computed(() => {
     let list = this.inventoryService.items();
+    const query = this.normalizeText(this.searchQuery());
+    const category = this.selectedCategory();
+    const priority = this.selectedPriority();
 
-    if (this.searchQuery.trim()) {
-      const q = this.searchQuery.toLowerCase();
-      list = list.filter(i => i.name.toLowerCase().includes(q));
+    if (query) {
+      list = list.filter(i =>
+        this.normalizeText(i.name).includes(query) ||
+        this.normalizeText(this.getCategoryLabel(i.category)).includes(query)
+      );
     }
 
-    if (this.selectedCategory !== 'ALL') {
-      list = list.filter(i => i.category === this.selectedCategory);
+    if (category !== 'ALL') {
+      list = list.filter(i => i.category === category);
     }
 
-    if (this.selectedPriority !== 'ALL') {
-      list = list.filter(i => i.monitoringPriority === this.selectedPriority);
+    if (priority !== 'ALL') {
+      list = list.filter(i => i.monitoringPriority === priority);
     }
 
     return list;
   });
+
+  public resetFilters(): void {
+    this.searchQuery.set('');
+    this.selectedCategory.set('ALL');
+    this.selectedPriority.set('ALL');
+  }
+
+  private normalizeText(value?: string | null): string {
+    if (!value) return '';
+    return value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
 
   public openAddModal(): void {
     this.isEditing.set(false);
